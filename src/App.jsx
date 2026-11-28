@@ -78,7 +78,7 @@ export default function App() {
 
       if (!active) return;
       if (error) {
-        showNotification("Could not sync complaints from Supabase.", "error");
+        showNotification(error.message || "Could not sync complaints from Supabase.", "error");
         return;
       }
       if (data && data.length > 0) {
@@ -110,10 +110,12 @@ export default function App() {
 
   const handleAddComplaint = async (newComplaintData) => {
     try {
-      const nextNumber = 1001 + complaints.length;
+      const uniqueSuffix = `${Date.now().toString().slice(-4)}-${Math.floor(
+        10 + Math.random() * 89
+      )}`;
       const newEntry = {
         ...newComplaintData,
-        id: `CMP-${nextNumber}`,
+        id: `CMP-${uniqueSuffix}`,
         status: "Pending",
         studentEmail: user.email,
         studentName: user.name,
@@ -130,8 +132,12 @@ export default function App() {
       setComplaints((prev) => [newEntry, ...prev]);
       setActiveTab("my-complaints");
       showNotification("Complaint submitted successfully.");
-    } catch {
-      showNotification("Failed to submit complaint. Please try again.", "error");
+    } catch (err) {
+      console.error("Complaint submit error:", err);
+      showNotification(
+        err?.message || "Failed to submit complaint. Please try again.",
+        "error"
+      );
     }
   };
 
@@ -149,8 +155,8 @@ export default function App() {
         prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
       );
       showNotification(`Ticket ${id} marked as ${newStatus}.`);
-    } catch {
-      showNotification("Unable to update ticket status.", "error");
+    } catch (err) {
+      showNotification(err?.message || "Unable to update ticket status.", "error");
     }
   };
 
@@ -163,8 +169,8 @@ export default function App() {
 
       setComplaints((prev) => prev.filter((item) => item.id !== id));
       showNotification(`Ticket ${id} permanently removed.`);
-    } catch {
-      showNotification("Failed to delete complaint.", "error");
+    } catch (err) {
+      showNotification(err?.message || "Failed to delete complaint.", "error");
     }
   };
 
