@@ -39,10 +39,7 @@ export default function App() {
     return localStorage.getItem("resolvedesk_theme") || "dark";
   });
 
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem("resolvedesk_user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  const [user, setUser] = useState(null);
 
   const [complaints, setComplaints] = useState(() => {
     const saved = localStorage.getItem("resolvedesk_complaints");
@@ -56,6 +53,10 @@ export default function App() {
   const showNotification = useCallback((message, type = "success") => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
+  }, []);
+
+  useEffect(() => {
+    localStorage.removeItem("resolvedesk_user");
   }, []);
 
   useEffect(() => {
