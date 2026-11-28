@@ -1,7 +1,7 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { initialComplaints } from "./data/initialData";
+import { supabase } from "./lib/supabase";
 import Login from "./components/Login";
 import Navbar from "./components/Navbar";
 import StudentDashboard from "./components/StudentDashboard";
@@ -9,6 +9,30 @@ import SubmitComplaint from "./components/SubmitComplaint";
 import MyComplaints from "./components/MyComplaints";
 import AdminDashboard from "./components/AdminDashboard";
 import ComplaintModal from "./components/ComplaintModal";
+
+const mapRowToComplaint = (row) => ({
+  id: row.id,
+  title: row.title,
+  category: row.category,
+  description: row.description,
+  priority: row.priority,
+  status: row.status,
+  studentEmail: row.student_email,
+  studentName: row.student_name,
+  date: row.date,
+});
+
+const mapComplaintToRow = (item) => ({
+  id: item.id,
+  title: item.title,
+  category: item.category,
+  description: item.description,
+  priority: item.priority,
+  status: item.status,
+  student_email: item.studentEmail,
+  student_name: item.studentName,
+  date: item.date,
+});
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -29,6 +53,11 @@ export default function App() {
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [toast, setToast] = useState(null);
 
+  const showNotification = useCallback((message, type = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  }, []);
+
   useEffect(() => {
     localStorage.setItem("resolvedesk_theme", theme);
   }, [theme]);
@@ -37,13 +66,34 @@ export default function App() {
     localStorage.setItem("resolvedesk_complaints", JSON.stringify(complaints));
   }, [complaints]);
 
+  useEffect(() => {
+    if (!supabase) return;
+
+    let active = true;
+    const loadComplaints = async () => {
+      const { data, error } = await supabase
+        .from("complaints")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        showNotification("Could not sync complaints from Supabase.", "error");
+        return;
+      }
+      if (data && data.length > 0) {
+        setComplaints(data.map(mapRowToComplaint));
+      }
+    };
+
+    loadComplaints();
+    return () => {
+      active = false;
+    };
+  }, [showNotification]);
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
-
-  const showNotification = (message, type = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3500);
   };
 
   const handleLogin = (userData) => {
@@ -58,7 +108,7 @@ export default function App() {
     localStorage.removeItem("resolvedesk_user");
   };
 
-  const handleAddComplaint = (newComplaintData) => {
+  const handleAddComplaint = async (newComplaintData) => {
     try {
       const nextNumber = 1001 + complaints.length;
       const newEntry = {
@@ -70,7 +120,14 @@ export default function App() {
         date: new Date().toISOString().split("T")[0],
       };
 
-      setComplaints([newEntry, ...complaints]);
+      if (supabase) {
+        const { error } = await supabase
+          .from("complaints")
+          .insert([mapComplaintToRow(newEntry)]);
+        if (error) throw error;
+      }
+
+      setComplaints((prev) => [newEntry, ...prev]);
       setActiveTab("my-complaints");
       showNotification("Complaint submitted successfully.");
     } catch {
@@ -78,8 +135,16 @@ export default function App() {
     }
   };
 
-  const handleStatusChange = (id, newStatus) => {
+  const handleStatusChange = async (id, newStatus) => {
     try {
+      if (supabase) {
+        const { error } = await supabase
+          .from("complaints")
+          .update({ status: newStatus })
+          .eq("id", id);
+        if (error) throw error;
+      }
+
       setComplaints((prev) =>
         prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
       );
@@ -89,8 +154,13 @@ export default function App() {
     }
   };
 
-  const handleDeleteComplaint = (id) => {
+  const handleDeleteComplaint = async (id) => {
     try {
+      if (supabase) {
+        const { error } = await supabase.from("complaints").delete().eq("id", id);
+        if (error) throw error;
+      }
+
       setComplaints((prev) => prev.filter((item) => item.id !== id));
       showNotification(`Ticket ${id} permanently removed.`);
     } catch {
@@ -108,7 +178,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-200 ${
+      className={`min-h-screen overflow-x-hidden transition-colors duration-200 ${
         isDark ? "bg-[#161519] text-[#ece8e1]" : "bg-[#f5efe4] text-[#2a2520]"
       }`}
     >
@@ -123,7 +193,7 @@ export default function App() {
 
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm font-medium shadow-xl ${
+          className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-xl max-w-md sm:ml-auto ${
             isDark
               ? "bg-[#232129] border-[#34313c] text-[#ece8e1]"
               : "bg-[#fbf8f2] border-[#e2d8c7] text-[#2a2520]"
@@ -134,11 +204,11 @@ export default function App() {
           ) : (
             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           )}
-          <span>{toast.message}</span>
+          <span className="truncate">{toast.message}</span>
         </div>
       )}
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <main className="max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
         {user.role === "admin" ? (
           <AdminDashboard
             complaints={complaints}

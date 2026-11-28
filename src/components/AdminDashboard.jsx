@@ -99,25 +99,24 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span
-            className={`inline-block text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-md mb-2 ${
+            className={`inline-block text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-md mb-2 ${
               isDark ? "bg-[#82193a]/30 text-[#fee3c5]" : "bg-[#82193a]/10 text-[#82193a]"
             }`}
           >
             Operations Workspace
           </span>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Console</h1>
-          <p className={`text-sm mt-1 ${isDark ? "text-[#a9a39b]" : "text-[#6b5f51]"}`}>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight">Admin Console</h1>
+          <p className={`text-xs sm:text-sm mt-1 ${isDark ? "text-[#a9a39b]" : "text-[#6b5f51]"}`}>
             Track campus facility tickets, filter by department, and update resolution states.
           </p>
         </div>
 
         <div
-          className={`self-start sm:self-auto text-xs font-medium px-3.5 py-2 rounded-xl border ${
+          className={`self-start sm:self-auto text-xs font-medium px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border shrink-0 ${
             isDark
               ? "bg-[#201e26] border-[#322f3c] text-[#cfc9c0]"
               : "bg-[#fbf8f2] border-[#e2d8c7] text-[#5c5144]"
@@ -128,20 +127,23 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
         </div>
       </div>
 
-      {/* Compact Metric Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className={`rounded-2xl border p-4 flex items-center justify-between transition ${surfaceClass}`}
+              className={`rounded-2xl border p-3.5 sm:p-4 flex items-center justify-between gap-2 transition ${surfaceClass}`}
             >
-              <div>
-                <p className={`text-xs font-medium ${isDark ? "text-[#a49e96]" : "text-[#6b5f51]"}`}>{card.label}</p>
-                <p className="text-2xl font-bold tracking-tight mt-1">{card.value}</p>
+              <div className="min-w-0">
+                <p className={`text-[11px] sm:text-xs font-medium truncate ${isDark ? "text-[#a49e96]" : "text-[#6b5f51]"}`}>
+                  {card.label}
+                </p>
+                <p className="text-xl sm:text-2xl font-bold tracking-tight mt-1">{card.value}</p>
               </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${card.badge}`}>
+              <div
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${card.badge}`}
+              >
                 <Icon className="w-4 h-4" />
               </div>
             </div>
@@ -149,8 +151,7 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
         })}
       </div>
 
-      {/* Search & Category Toolbar */}
-      <div className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col sm:flex-row gap-3 ${surfaceClass}`}>
+      <div className={`p-3 sm:p-4 rounded-2xl border flex flex-col sm:flex-row gap-2.5 sm:gap-3 ${surfaceClass}`}>
         <div className="relative flex-1">
           <Search
             className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
@@ -162,14 +163,14 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search ticket ID, issue title, or student name..."
-            className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm outline-none transition ${inputClass}`}
+            className={`w-full pl-10 pr-3.5 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm outline-none transition ${inputClass}`}
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className={`px-4 py-2.5 rounded-xl border text-sm font-medium outline-none sm:w-52 transition cursor-pointer ${inputClass}`}
+          className={`px-3.5 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-medium outline-none w-full sm:w-48 lg:w-52 transition cursor-pointer ${inputClass}`}
         >
           <option value="All">All Categories</option>
           <option value="IT">IT & Labs</option>
@@ -179,25 +180,24 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
         </select>
       </div>
 
-      {/* Tickets Table */}
       <div className={`rounded-2xl border overflow-hidden ${surfaceClass}`}>
         {filteredComplaints.length === 0 ? (
-          <div className="p-14 text-center">
+          <div className="p-10 sm:p-14 text-center">
             <div
-              className={`w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center ${
+              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center ${
                 isDark ? "bg-[#2a2733] text-[#8d867e]" : "bg-[#f1eadc] text-[#8c7e6d]"
               }`}
             >
-              <Inbox className="w-6 h-6" />
+              <Inbox className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <h2 className="text-base font-semibold">No Matching Complaints</h2>
-            <p className={`text-sm mt-1 max-w-sm mx-auto ${isDark ? "text-[#a49e96]" : "text-[#6b5f51]"}`}>
+            <h2 className="text-sm sm:text-base font-semibold">No Matching Complaints</h2>
+            <p className={`text-xs sm:text-sm mt-1 max-w-sm mx-auto ${isDark ? "text-[#a49e96]" : "text-[#6b5f51]"}`}>
               No tickets match your current search or category filter. Reset filters to view all entries.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[680px] text-left border-collapse">
               <thead>
                 <tr
                   className={`text-[11px] font-semibold uppercase tracking-wider border-b ${
@@ -206,16 +206,16 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       : "bg-[#f3ece0] text-[#6b5f51] border-[#e2d8c7]"
                   }`}
                 >
-                  <th className="py-3.5 px-5">Ticket ID</th>
-                  <th className="py-3.5 px-5">Subject & Reporter</th>
-                  <th className="py-3.5 px-5">Category</th>
-                  <th className="py-3.5 px-5">Priority</th>
-                  <th className="py-3.5 px-5">Status</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3 px-4 lg:px-5">Ticket ID</th>
+                  <th className="py-3 px-4 lg:px-5">Subject & Reporter</th>
+                  <th className="py-3 px-4 lg:px-5">Category</th>
+                  <th className="py-3 px-4 lg:px-5">Priority</th>
+                  <th className="py-3 px-4 lg:px-5">Status</th>
+                  <th className="py-3 px-4 lg:px-5 text-right">Actions</th>
                 </tr>
               </thead>
 
-              <tbody className={`divide-y text-sm ${isDark ? "divide-[#2e2b37]" : "divide-[#ebe2d2]"}`}>
+              <tbody className={`divide-y text-xs sm:text-sm ${isDark ? "divide-[#2e2b37]" : "divide-[#ebe2d2]"}`}>
                 {filteredComplaints.map((item) => (
                   <tr
                     key={item.id}
@@ -223,9 +223,9 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       isDark ? "hover:bg-[#27242e]" : "hover:bg-[#f4ede0]"
                     }`}
                   >
-                    <td className="py-4 px-5 whitespace-nowrap">
+                    <td className="py-3.5 px-4 lg:px-5 whitespace-nowrap">
                       <span
-                        className={`font-mono text-xs font-semibold px-2.5 py-1 rounded-lg border ${
+                        className={`font-mono text-[11px] sm:text-xs font-semibold px-2 py-1 rounded-lg border ${
                           isDark
                             ? "bg-[#82193a]/25 text-[#fee3c5] border-[#82193a]/50"
                             : "bg-[#82193a]/10 text-[#82193a] border-[#82193a]/20"
@@ -235,14 +235,14 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       </span>
                     </td>
 
-                    <td className="py-4 px-5 max-w-md">
+                    <td className="py-3.5 px-4 lg:px-5 max-w-xs lg:max-w-md">
                       <p className="font-semibold leading-snug">{item.title}</p>
-                      <p className={`text-xs mt-1 ${isDark ? "text-[#9a938a]" : "text-[#786b5c]"}`}>
+                      <p className={`text-[11px] sm:text-xs mt-1 ${isDark ? "text-[#9a938a]" : "text-[#786b5c]"}`}>
                         {item.studentName} · <span className="font-mono">{item.date}</span>
                       </p>
                     </td>
 
-                    <td className="py-4 px-5 whitespace-nowrap">
+                    <td className="py-3.5 px-4 lg:px-5 whitespace-nowrap">
                       <span
                         className={`text-xs font-medium px-2.5 py-1 rounded-lg ${
                           isDark ? "bg-[#2a2733] text-[#dcd6cd]" : "bg-[#efe7d8] text-[#4e4438]"
@@ -252,7 +252,7 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       </span>
                     </td>
 
-                    <td className="py-4 px-5 whitespace-nowrap">
+                    <td className="py-3.5 px-4 lg:px-5 whitespace-nowrap">
                       <span
                         className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${getPriorityBadge(
                           item.priority
@@ -262,11 +262,11 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       </span>
                     </td>
 
-                    <td className="py-4 px-5 whitespace-nowrap">
+                    <td className="py-3.5 px-4 lg:px-5 whitespace-nowrap">
                       <select
                         value={item.status}
                         onChange={(e) => onStatusChange(item.id, e.target.value)}
-                        className={`text-xs font-semibold px-3 py-1.5 rounded-full border outline-none transition cursor-pointer ${getStatusSelectStyle(
+                        className={`text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border outline-none transition cursor-pointer ${getStatusSelectStyle(
                           item.status
                         )}`}
                       >
@@ -276,7 +276,7 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                       </select>
                     </td>
 
-                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 lg:px-5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
@@ -297,8 +297,8 @@ export default function AdminDashboard({ complaints, onStatusChange, onDelete, o
                           title="Delete Complaint"
                           className={`p-2 rounded-xl border transition cursor-pointer ${
                             isDark
-                              ? "bg-[#282530] border-[#383442] text-[#b8b1a8] hover:bg-rose-950/50 hover:border-rose-800/60 hover:text-rose-300"
-                              : "bg-[#f5efe4] border-[#dcd0bc] text-[#6b5f51] hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700"
+                              ? "bg-[#282530] border-[#383442] text-[#dcd6cd] hover:border-rose-500/50 hover:text-rose-400"
+                              : "bg-[#f5efe4] border-[#dcd0bc] text-[#4e4438] hover:border-rose-300 hover:text-rose-600"
                           }`}
                         >
                           <Trash2 className="w-4 h-4" />
